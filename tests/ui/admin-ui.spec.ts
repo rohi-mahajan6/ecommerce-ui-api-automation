@@ -9,10 +9,24 @@ test.describe('Dashboard access', () => {
 
   test('inventory page shows the same stock as the database', async ({ admin, useSessionInBrowser, dashboard, page, db }) => {
     await useSessionInBrowser(admin);
-    const v = await db.variant('SGL-YLW-1');
     await dashboard.goto('/dashboard/inventory');
-    const row = page.getByRole('row').filter({ hasText: 'SGL-YLW-1' });
-    await expect(row).toContainText(String(v.stock), { timeout: 20_000 });
+    // The table pages at 16 rows and the order can shift as orders come in,
+    // so compare whatever is on the first page rather than one fixed SKU.
+    const rows = page.getByRole('row').filter({ has: page.getByRole('cell') });
+    // A single placeholder row shows while data loads; wait for the real ones.
+    await expect.poll(() => rows.count(), { timeout: 20_000 }).toBeGreaterThan(5);
+    const onScreen = await rows.evaluateAll((trs) =>
+      trs.map((tr) => [...tr.querySelectorAll('td')].map((td) => td.textContent?.trim() ?? '')),
+    );
+    expect(onScreen.length).toBeGreaterThan(5);
+    // Columns: (checkbox?) Product, SKU, Attributes, Stock, ... Find the SKU
+    // column by shape rather than position.
+    for (const cells of onScreen.slice(0, 8)) {
+      const skuIdx = cells.findIndex((c) => /^[A-Z0-9]+(-[A-Z0-9]+)+$/.test(c));
+      expect(skuIdx, `no SKU cell in ${cells.join(' | ')}`).toBeGreaterThan(-1);
+      const dbRow = await db.variant(cells[skuIdx]);
+      expect(Number(cells[skuIdx + 2]), cells[skuIdx]).toBe(dbRow.stock);
+    }
   });
 
   test('a customer should not see the admin dashboard @known-defect', async ({ shopper, useSessionInBrowser, dashboard, page }) => {

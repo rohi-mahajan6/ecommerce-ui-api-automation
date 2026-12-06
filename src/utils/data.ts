@@ -13,6 +13,15 @@ export const sku = {
   sunglassesBlack: 'SGL-BLK-1', // 89.99
 } as const;
 
+// Only integrity.spec.ts buys these, so it can assert the exact stock change.
+// (Concurrent webhooks on the same variant lose decrements, see the race test,
+// so a shared SKU can't be checked exactly.)
+export const integritySku = {
+  walletBlack: 'WLT-LTH-BLK-1', // 49.99, stock 20
+  walletBrown: 'WLT-LTH-BRN-1', // 49.99, stock 18
+  desk: 'DSK-MTL-SLV-1', // 299.99, stock 8
+} as const;
+
 // Reserved for inventory tests that set stock levels directly. Nothing else
 // touches these.
 export const inventorySku = {
