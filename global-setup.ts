@@ -29,6 +29,6 @@ export default async function globalSetup() {
 
   // Next.js dev compiles each route on first hit, which can take 10+
   // seconds. Do it here so the first test on each page doesn't eat it.
-  const warm = ['/', '/shop', '/sign-in', '/cart', '/orders', '/dashboard', '/support', '/dashboard/chats', '/product/cotton-t-shirt'];
+  const warm = ['/', '/shop', '/sign-in', '/cart', '/orders', '/profile', '/dashboard', '/dashboard/inventory', '/support', '/dashboard/chats', '/product/cotton-t-shirt'];
   await Promise.all(warm.map((p) => fetch(env.webUrl + p).catch(() => undefined)));
 }

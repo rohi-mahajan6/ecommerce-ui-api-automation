@@ -10,7 +10,7 @@ export class OrdersPage extends BasePage {
 
   // Each order card has a "Track Order" link to /orders/<id>.
   card(orderId: string) {
-    return this.page.locator('div', { has: this.page.locator(`a[href="/orders/${orderId}"]`) }).filter({ hasText: 'Total Amount' }).last();
+    return this.page.locator('div', { has: this.page.locator(`a[href="/orders/${orderId}"]`) }).filter({ hasText: 'Order #' }).filter({ hasText: 'Total Amount' }).last();
   }
 }
 

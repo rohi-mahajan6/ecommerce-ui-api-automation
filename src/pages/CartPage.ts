@@ -25,7 +25,8 @@ export class CartPage extends BasePage {
 
   async summaryValue(label: 'Subtotal' | 'Total' | 'Total Items' | RegExp): Promise<string> {
     const text = await this.summary.innerText();
-    const re = label instanceof RegExp ? label : new RegExp(`^${label}\\s+(.+)$`, 'm');
+    // Anchor on a money/number value so "Total" doesn't match "Total Items".
+    const re = label instanceof RegExp ? label : new RegExp(`^${label}\\s+(\\$?[\\d,.]+)\\s*$`, 'm');
     const m = text.match(re);
     if (!m) throw new Error(`"${label}" not found in summary:\n${text}`);
     return m[1].trim();
