@@ -1,0 +1,25 @@
+{
+  "name": "ecommerce-qa",
+  "version": "1.0.0",
+  "description": "API, UI, DB and real-time tests for an open-source Next.js + Express e-commerce platform",
+  "scripts": {
+    "stack:up": "node scripts/stack.mjs up",
+    "stack:down": "node scripts/stack.mjs down",
+    "stack:reseed": "node scripts/stack.mjs reseed",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:ui": "playwright test --project=ui",
+    "typecheck": "tsc --noEmit",
+    "report": "playwright show-report"
+  },
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1",
+    "socket.io-client": "^4.8.4",
+    "typescript": "^7.0.2"
+  },
+  "license": "MIT"
+}

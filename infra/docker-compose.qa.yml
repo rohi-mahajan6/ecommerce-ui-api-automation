@@ -1,0 +1,35 @@
+# Layered on top of the app's own src/docker-compose.yml by scripts/stack.mjs.
+# Nothing in the app repo changes. This only adds a fake Stripe and points the
+# API at it.
+services:
+  fake-stripe:
+    build: ${QA_INFRA:?run this through scripts/stack.mjs}/fake-stripe
+    environment:
+      STRIPE_WEBHOOK_SECRET: whsec_qa_local_only
+      WEBHOOK_URL: http://server:5000/api/v1/webhook
+    ports:
+      - "12111:12111"
+    volumes:
+      - stripe-certs:/certs
+    networks:
+      default:
+        # The API's Stripe SDK resolves api.stripe.com to this container.
+        aliases: [api.stripe.com]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:12111/__health"]
+      interval: 2s
+      retries: 20
+
+  server:
+    environment:
+      - STRIPE_SECRET_KEY=sk_test_qa_local_only
+      - STRIPE_WEBHOOK_SECRET=whsec_qa_local_only
+      - NODE_EXTRA_CA_CERTS=/certs/ca.crt
+    volumes:
+      - stripe-certs:/certs:ro
+    depends_on:
+      fake-stripe:
+        condition: service_healthy
+
+volumes:
+  stripe-certs:
