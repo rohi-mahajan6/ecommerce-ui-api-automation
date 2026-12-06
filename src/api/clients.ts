@@ -191,7 +191,7 @@ export class AdminApi extends Resource {
     return this.ctx.delete('logs');
   }
   analyticsExport() {
-    return this.ctx.get('analytics/export', { params: { type: 'csv', format: 'csv', timePeriod: 'allTime' } });
+    return this.ctx.get('analytics/export', { params: { type: 'users', format: 'csv', timePeriod: 'allTime' } });
   }
   report() {
     return this.ctx.get('reports/generate', { params: { type: 'sales', format: 'csv', timePeriod: 'allTime' } });
