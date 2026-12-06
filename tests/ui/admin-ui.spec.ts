@@ -1,15 +1,21 @@
 import { test, expect } from '../../src/fixtures/test';
 
+// The dashboard is the heaviest part of the app in dev mode. Running these one
+// at a time keeps them from competing with each other for the dev server.
+test.describe.configure({ mode: 'serial', timeout: 120_000 });
+
 test.describe('Dashboard access', () => {
   test('admin can open the dashboard and inventory @smoke', async ({ admin, useSessionInBrowser, dashboard, page }) => {
     await useSessionInBrowser(admin);
     await dashboard.goto('/dashboard/inventory');
+    await dashboard.waitUntilReady();
     await expect(page.getByText('Inventory Dashboard')).toBeVisible({ timeout: 20_000 });
   });
 
   test('inventory page shows the same stock as the database', async ({ admin, useSessionInBrowser, dashboard, page, db }) => {
     await useSessionInBrowser(admin);
     await dashboard.goto('/dashboard/inventory');
+    await dashboard.waitUntilReady();
     // The table pages at 16 rows and the order can shift as orders come in,
     // so compare whatever is on the first page rather than one fixed SKU.
     const rows = page.getByRole('row').filter({ has: page.getByRole('cell') });
@@ -46,13 +52,14 @@ test.describe('Dashboard access', () => {
 
 test.describe('Live support chat in the admin UI', () => {
   test('a customer message shows up in the admin chat window without a reload', async ({
-    shopper, admin, useSessionInBrowser, page,
+    shopper, admin, useSessionInBrowser, page, dashboard,
   }) => {
     const chat = (await (await shopper.chat.create()).json()).chat;
     await shopper.chat.send(chat.id, 'opening message');
 
     await useSessionInBrowser(admin);
-    await page.goto('/dashboard/chats', { waitUntil: 'domcontentloaded' });
+    await dashboard.goto('/dashboard/chats');
+    await dashboard.waitUntilReady();
     // The inbox lists chats as "Chat #<first 8 chars of id>".
     await page.getByText(`Chat #${chat.id.slice(0, 8)}`).click({ timeout: 20_000 });
     await expect(page.getByText('opening message')).toBeVisible();
