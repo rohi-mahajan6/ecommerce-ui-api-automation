@@ -12,17 +12,17 @@ jobs:
     timeout-minutes: 40
     steps:
       - name: Check out tests
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: ecommerce-qa
 
       - name: Check out the app under test
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: body-emad1223/ecommerce-platform
           path: ecommerce-app
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
@@ -52,7 +52,7 @@ jobs:
 
       - name: Upload report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: ecommerce-qa/playwright-report
