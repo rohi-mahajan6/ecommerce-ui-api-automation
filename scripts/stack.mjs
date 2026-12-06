@@ -9,6 +9,7 @@
 // ECOMMERCE_APP_DIR overrides where the app checkout is (default ../ecommerce-app).
 
 import { execSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,9 +47,26 @@ async function waitFor(url, label, timeoutMs = 300_000) {
   throw new Error(`${label} did not come up at ${url}`);
 }
 
+// The app needs three env files. If they're missing, copy in the local-only
+// ones from infra/env so a fresh clone works with one command.
+function ensureEnvFiles() {
+  const files = [
+    ['root.env', path.join(appSrc, '.env')],
+    ['server.env', path.join(appSrc, 'server', '.env')],
+    ['client.env.local', path.join(appSrc, 'client', '.env.local')],
+  ];
+  for (const [src, dest] of files) {
+    if (!fs.existsSync(dest)) {
+      fs.copyFileSync(path.join(infra, 'env', src), dest);
+      console.log(`wrote ${dest}`);
+    }
+  }
+}
+
 const cmd = process.argv[2] ?? 'up';
 
 if (cmd === 'up') {
+  ensureEnvFiles();
   run(`${compose} up -d --build`);
   await waitFor('http://localhost:5000/health', 'API');
   run(`${compose} exec -T server npx prisma migrate deploy`);
