@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
-  <img src="docs/readme/banner-light.svg" alt="ecommerce-qa. API, UI, database and Socket.IO tests for an open-source e-commerce platform." width="100%">
+  <img src="docs/readme/banner-light.svg" alt="ecommerce-qa. API, UI, database and Socket.IO tests for an open-source e-commerce platform" width="100%">
 </picture>
 
 [![CI](https://img.shields.io/github/actions/workflow/status/rohi-mahajan6/ecommerce-ui-api-automation/e2e.yml?branch=main&label=CI)](https://github.com/rohi-mahajan6/ecommerce-ui-api-automation/actions/workflows/e2e.yml)
@@ -235,7 +235,7 @@ Each one has a `@known-defect` test with the details in its annotation. `npx pla
 
 ## CI
 
-`.github/workflows/e2e.yml` checks out this repo and the app side by side, starts the stack with Docker Compose, runs both projects and uploads the HTML report, plus API logs if something fails. I've only run it locally so far. The first run on GitHub will probably need the timeouts tuned for a 2-core runner, since the Next.js dev server compiles each page on first hit.
+`.github/workflows/e2e.yml` checks out this repo and the app side by side, starts the stack with Docker Compose, runs both projects and uploads the HTML report, plus API logs if something fails. It now runs on GitHub Actions; the latest green run on main is [run 50483870301](https://github.com/rohi-mahajan6/ecommerce-ui-api-automation/actions/runs/50483870301).
 
 ![GitHub Actions page of a green e2e.yml run on main](docs/readme/ci-run.png)
 
