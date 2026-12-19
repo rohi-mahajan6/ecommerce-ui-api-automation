@@ -1,8 +1,107 @@
 # ecommerce-qa
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/banner-dark.svg">
+  <img src="docs/readme/banner-light.svg" alt="ecommerce-qa. API, UI, database and Socket.IO tests for an open-source e-commerce platform." width="100%">
+</picture>
+
+[![CI](https://img.shields.io/github/actions/workflow/status/rohi-mahajan6/ecommerce-ui-api-automation/e2e.yml?branch=main&label=CI)](https://github.com/rohi-mahajan6/ecommerce-ui-api-automation/actions/workflows/e2e.yml)
+[![Top language](https://img.shields.io/github/languages/top/rohi-mahajan6/ecommerce-ui-api-automation)](https://github.com/rohi-mahajan6/ecommerce-ui-api-automation)
+[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org)
+[![Socket.IO](https://img.shields.io/badge/Socket.IO-010101?logo=socketdotio&logoColor=white)](https://socket.io)
+[![License: MIT](https://img.shields.io/github/license/rohi-mahajan6/ecommerce-ui-api-automation)](LICENSE)
+
+![One headed Playwright run of the sign-in smoke test](docs/readme/demo.gif)
+
+One headed run of the UI test "customer signs in through the form and lands on the home page @smoke", recorded with docs/readme/demo.config.ts at 300 ms per action.
+
 API, UI, database and Socket.IO tests for an [open-source e-commerce platform](https://github.com/body-emad1223/ecommerce-platform) (Next.js storefront, Express + Prisma API, PostgreSQL, Redis, Socket.IO, Stripe). The app lives in its own repo and isn't modified. This repo only holds the tests and the bits of infrastructure needed to run them.
 
 125 tests. 92 pass, and 33 are marked `test.fail()` because each pins down a real defect in the app (security holes mostly). When one of those bugs gets fixed, its test "unexpectedly passes", the run goes red, and someone removes the marker so it becomes a normal regression test.
+
+## Contents
+
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [Running it](#running-it)
+- [The fake Stripe](#the-fake-stripe)
+- [Layout](#layout)
+- [What's covered](#whats-covered)
+- [Bugs found](#bugs-found)
+- [Decisions worth explaining](#decisions-worth-explaining)
+- [CI](#ci)
+
+## Architecture
+
+Built from the services this README and `src/config/env.ts` name.
+
+```mermaid
+flowchart LR
+  subgraph Tests[This repo]
+    UI[Playwright ui project]
+    API[Playwright api project]
+  end
+  subgraph Stack[App stack in Docker Compose]
+    WEB[Next.js storefront :3000]
+    SRV[Express + Prisma API :5000]
+    DB[(PostgreSQL)]
+    RD[(Redis)]
+    FS[Fake Stripe as api.stripe.com]
+  end
+  UI --> WEB
+  WEB --> SRV
+  API -->|HTTP and Socket.IO| SRV
+  API -->|pg| DB
+  API -->|control API :12111| FS
+  SRV --> DB
+  SRV --> RD
+  SRV -->|checkout session| FS
+  FS -->|signed webhook| SRV
+```
+
+## Quick start
+
+The commands from [Running it](#running-it), one at a time, with the output I got on a local run.
+
+1. Install the test dependencies.
+
+   ```bash
+   npm install
+   ```
+
+   Prints a line like `added ... packages, and audited ... packages`.
+
+2. Install the browser for the UI tests.
+
+   ```bash
+   npx playwright install chromium
+   ```
+
+   Prints nothing when Chromium is already installed.
+
+3. Start the app stack with the fake Stripe, then migrate and seed.
+
+   ```bash
+   npm run stack:up
+   ```
+
+   Ends with `waiting for fake Stripe ok` and `waiting for storefront ok`. It took about 7 minutes here.
+
+4. Run the API and UI projects.
+
+   ```bash
+   npm test
+   ```
+
+   Ends with `125 passed`.
+
+5. Stop the stack.
+
+   ```bash
+   npm run stack:down
+   ```
 
 ## Running it
 
@@ -25,9 +124,22 @@ npm run test:ui       # browser tests only
 npm run stack:down
 ```
 
-`stack:up` writes the app's three env files from `infra/env/` if they don't exist yet. They are local-only placeholder values.
+> [!NOTE]
+> `stack:up` writes the app's three env files from `infra/env/` if they don't exist yet. They are local-only placeholder values.
 
 Set `SKIP_RESEED=1` to skip the reseed at the start of a run (handy while writing tests). `ECOMMERCE_APP_DIR` points at a different app checkout.
+
+![Playwright HTML report after a full local run](docs/readme/playwright-report.png)
+
+Playwright HTML report after a full local `npm test` run on 2026-12-19.
+
+![Product page for the seeded Samsung Galaxy S24](docs/readme/app-product.png)
+
+Product page for the seeded Samsung Galaxy S24, with the app running locally from `npm run stack:up`.
+
+![Admin dashboard signed in as the seeded admin](docs/readme/app-dashboard.png)
+
+Admin dashboard, signed in as the seeded `admin@example.com`, after the local test run.
 
 ## The fake Stripe
 
@@ -124,3 +236,7 @@ Each one has a `@known-defect` test with the details in its annotation. `npx pla
 ## CI
 
 `.github/workflows/e2e.yml` checks out this repo and the app side by side, starts the stack with Docker Compose, runs both projects and uploads the HTML report, plus API logs if something fails. I've only run it locally so far. The first run on GitHub will probably need the timeouts tuned for a 2-core runner, since the Next.js dev server compiles each page on first hit.
+
+![GitHub Actions page of a green e2e.yml run on main](docs/readme/ci-run.png)
+
+The public page of [run 47631790734](https://github.com/rohi-mahajan6/ecommerce-ui-api-automation/actions/runs/47631790734): `e2e.yml` on `main`, commit `280eef8`, green.
